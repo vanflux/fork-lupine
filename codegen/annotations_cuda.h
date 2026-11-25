@@ -1365,7 +1365,18 @@ CUresult cuMemAddressFree(CUdeviceptr ptr, size_t size);
  * @param flags SEND_ONLY
  */
 CUresult cuMemCreate(CUmemGenericAllocationHandle *handle, size_t size,
-                     const CUmemAllocationProp *prop, unsigned long long flags);
+                     const CUmemAllocationProp *prop, unsigned long long flags) {
+  CUmemAllocationProp route_prop{};
+  if (prop != nullptr) {
+    route_prop = *prop;
+    CUresult status = lupine_translate_mem_location(route, route_prop.location);
+    if (status != CUDA_SUCCESS)
+      return status;
+    prop = &route_prop;
+  }
+  CUresult return_value = LUPINE_GENERATED_CALL();
+  return return_value;
+}
 /**
  * @param handle SEND_ONLY
  */
@@ -1399,14 +1410,39 @@ CUresult cuMemUnmap(CUdeviceptr ptr, size_t size);
  * @param desc SEND_ONLY LENGTH:count
  */
 CUresult cuMemSetAccess(CUdeviceptr ptr, size_t size,
-                        const CUmemAccessDesc *desc, size_t count);
+                        const CUmemAccessDesc *desc, size_t count) {
+  if (count > SIZE_MAX / sizeof(*desc) || (count != 0 && desc == nullptr))
+    return CUDA_ERROR_INVALID_VALUE;
+  std::vector<CUmemAccessDesc> route_descs;
+  if (count != 0)
+    route_descs.assign(desc, desc + count);
+  for (auto &d : route_descs) {
+    CUresult status = lupine_translate_mem_location(route, d.location);
+    if (status != CUDA_SUCCESS)
+      return status;
+  }
+  desc = route_descs.data();
+  CUresult return_value = LUPINE_GENERATED_CALL();
+  return return_value;
+}
 /**
  * @param flags RECV_ONLY
  * @param location SEND_ONLY DEREF
  * @param ptr SEND_ONLY
  */
 CUresult cuMemGetAccess(unsigned long long *flags,
-                        const CUmemLocation *location, CUdeviceptr ptr);
+                        const CUmemLocation *location, CUdeviceptr ptr) {
+  CUmemLocation route_location{};
+  if (location != nullptr) {
+    route_location = *location;
+    CUresult status = lupine_translate_mem_location(route, route_location);
+    if (status != CUDA_SUCCESS)
+      return status;
+    location = &route_location;
+  }
+  CUresult return_value = LUPINE_GENERATED_CALL();
+  return return_value;
+}
 /**
  * @disabled - POSIX fds cross the wire via the IPC fd broker
  */
@@ -1427,7 +1463,18 @@ CUresult cuMemImportFromShareableHandle(CUmemGenericAllocationHandle *handle,
  */
 CUresult cuMemGetAllocationGranularity(size_t *granularity,
                                        const CUmemAllocationProp *prop,
-                                       CUmemAllocationGranularity_flags option);
+                                       CUmemAllocationGranularity_flags option) {
+  CUmemAllocationProp route_prop{};
+  if (prop != nullptr) {
+    route_prop = *prop;
+    CUresult status = lupine_translate_mem_location(route, route_prop.location);
+    if (status != CUDA_SUCCESS)
+      return status;
+    prop = &route_prop;
+  }
+  CUresult return_value = LUPINE_GENERATED_CALL();
+  return return_value;
+}
 /**
  * @param prop SEND_RECV
  * @param handle SEND_ONLY
