@@ -51,10 +51,6 @@ extern const lupine_client_bundle_payload
     lupine_embedded_client_bundle_linux_x86_64;
 extern const lupine_client_bundle_payload
     lupine_embedded_client_bundle_linux_aarch64;
-#ifdef LUPINE_EMBED_MACOS_ARM64_CLIENT
-extern const lupine_client_bundle_payload
-    lupine_embedded_client_bundle_macosx_arm64;
-#endif
 extern const lupine_client_bundle_payload
     lupine_embedded_client_bundle_win_amd64;
 extern const lupine_client_bundle_payload
@@ -64,11 +60,6 @@ namespace {
 const lupine_client_bundle_entry kClientBundles[] = {
     {"linux/amd64", &lupine_embedded_client_bundle_linux_x86_64},
     {"linux/arm64", &lupine_embedded_client_bundle_linux_aarch64},
-#ifdef LUPINE_EMBED_MACOS_ARM64_CLIENT
-    {"macos/arm64", &lupine_embedded_client_bundle_macosx_arm64},
-#else
-    {"macos/arm64", &lupine_embedded_client_bundle_macosx_arm64},
-#endif
     {"windows/amd64", &lupine_embedded_client_bundle_win_amd64},
     {"windows/arm64", &lupine_embedded_client_bundle_win_arm64},
 };
