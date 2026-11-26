@@ -172,8 +172,6 @@ jobs:
           - runner: ubuntu-24.04-arm
             tag: linux-aarch64
             manylinux_image: quay.io/pypa/manylinux_2_28_aarch64@sha256:bbb43f784ce78a454a9e3351b862a12e7ad5c30972e8aeba092da678918bbba9
-          - runner: macos-15
-            tag: macos-15
           - runner: macos-15-intel
             tag: macosx-x86_64
           - runner: windows-2025-vs2026
@@ -430,39 +428,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: lupine-client-${{ matrix.tag }}
-          path: client
-          if-no-files-found: error
-          retention-days: 3
-
-  macos-universal:
-    name: Client / macosx-universal2
-    needs: client
-    if: always() && !cancelled() && needs.client.result == 'success'
-    runs-on: macos-15
-    timeout-minutes: 10
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: lupine-client-macosx-*
-          path: thin
-          merge-multiple: false
-
-      - name: Assemble universal client
-        run: |
-          set -euo pipefail
-          mkdir -p client
-          # Only driver shims go into server client bundles.
-          for path in thin/lupine-client-macos-15/*.dylib; do
-            lib="$(basename "$path")"
-            test -f "thin/lupine-client-macosx-x86_64/$lib" || continue
-            lipo -create "$path" "thin/lupine-client-macosx-x86_64/$lib" \
-                    -output "client/$lib"
-          done
-          ls -1 client
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: lupine-client-macosx-universal2
           path: client
           if-no-files-found: error
           retention-days: 3
